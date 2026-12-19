@@ -1,10 +1,10 @@
-<h1 align="center">Osprey</h1>
+<h1 align="center">Gremlin</h1>
 
 <p align="center"><b>A WiFi-enabled USB keyboard &amp; mouse on an ESP32-S3, driven from a web page</b></p>
 
-Osprey makes an ESP32-S3 enumerate on any computer as a standard **USB HID
+Gremlin makes an ESP32-S3 enumerate on any computer as a standard **USB HID
 keyboard + mouse + media keys**, while joining your WiFi and serving a
-phone/desktop-friendly web UI at **http://osprey.local/**. Sibling of Talon and
+phone/desktop-friendly web UI at **http://gremlin.local/**. Sibling of Talon and
 built on the same skeleton (ESP-IDF + esp_tinyusb, WiFi manager with
 captive-portal setup, WPS, OTA, status LED).
 
@@ -16,17 +16,17 @@ BIOS/UEFI too — handy for remote control of a headless box.
   <img src="docs/setup.png" alt="WiFi setup" width="32%">
   <img src="docs/ota.png" alt="OTA firmware update" width="32%">
 </p>
-<p align="center"><sub>The browser keyboard &amp; mouse (osprey.local) · WiFi setup portal · OTA firmware update</sub></p>
+<p align="center"><sub>The browser keyboard &amp; mouse (gremlin.local) · WiFi setup portal · OTA firmware update</sub></p>
 
 ## Hardware
 
 Any **ESP32-S3** board with native USB (developed against the Lonely Binary
 ESP32-S3 N16R8, dual USB-C):
 
-- **Native USB-C → the computer you want to control** (also powers Osprey).
+- **Native USB-C → the computer you want to control** (also powers Gremlin).
 - **UART USB-C → your PC** for flashing + serial console.
 
-LED pin: `OSPREY_LED_GPIO` in `main/led_status.h` (GPIO48 on that board).
+LED pin: `GREMLIN_LED_GPIO` in `main/led_status.h` (GPIO48 on that board).
 
 ## Web UI
 
@@ -42,7 +42,7 @@ LED pin: `OSPREY_LED_GPIO` in `main/led_status.h` (GPIO48 on that board).
   firmware log (USB mount/unmount, WiFi, errors), so you can debug over WiFi
   without a serial cable. Clear and Copy buttons.
 
-Live input travels over a WebSocket (`/ws`). If the socket drops, Osprey
+Live input travels over a WebSocket (`/ws`). If the socket drops, Gremlin
 releases every key/button so nothing gets stuck on the target.
 
 ## REST API (curl-friendly)
@@ -64,16 +64,16 @@ WebSocket text frames: `m dx dy`, `w v h`, `b mask`, `k usage 0|1`, `t text`,
 
 ## WiFi setup, OTA
 
-As on Talon: with no stored credentials Osprey starts an open AP
-**`Osprey-Setup`** with a captive portal (or browse to `192.168.4.1`). BOOT
+As on Talon: with no stored credentials Gremlin starts an open AP
+**`Gremlin-Setup`** with a captive portal (or browse to `192.168.4.1`). BOOT
 button short press = setup portal, hold 3 s = WPS. OTA at `/ota` (POST
-`osprey.bin`).
+`gremlin.bin`).
 
 ## Troubleshooting
 
 - **`USB: no host` in the page** — plug the *native* USB-C port (not the UART
   one) into the target, using a data cable. If Windows shows `303A:1001`
-  (USB-Serial-JTAG) instead of Osprey, unplug and replug the native cable once
+  (USB-Serial-JTAG) instead of Gremlin, unplug and replug the native cable once
   the app is running so it re-enumerates as `303A:4F50`.
 - Check the **Debug log** panel for `USB mounted` / `USB unmounted` events.
 

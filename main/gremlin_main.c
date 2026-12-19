@@ -1,4 +1,4 @@
-// Osprey — ESP32-S3 WiFi-enabled USB keyboard + mouse.
+// Gremlin — ESP32-S3 WiFi-enabled USB keyboard + mouse.
 //
 // The native USB-OTG port plugs into any computer and enumerates as a standard
 // HID keyboard + mouse (+ media keys). WiFi joins the LAN and serves a web UI
@@ -15,13 +15,13 @@
 #include "led_status.h"
 #include "log_buf.h"
 
-static const char *TAG = "osprey";
+static const char *TAG = "gremlin";
 
 void webui_start(void);
 void ota_mark_valid(void);
 
 // Physical BOOT button (GPIO0): phone-free WiFi setup.
-//   * short press   -> WiFi setup (SoftAP "Osprey-Setup"); LED breathes white.
+//   * short press   -> WiFi setup (SoftAP "Gremlin-Setup"); LED breathes white.
 //   * hold (>= 3 s) -> WPS: then press the router's WPS button; LED blinks white.
 static void boot_button_task(void *arg) {
     (void)arg;
@@ -56,7 +56,7 @@ static void boot_button_task(void *arg) {
 void app_main(void) {
     log_buf_init();      // mirror logs to the web UI (/api/log)
     ESP_LOGI(TAG, "boot: reset_reason=%d", (int)esp_reset_reason());
-    ESP_LOGI(TAG, "Osprey: web USB keyboard + mouse starting");
+    ESP_LOGI(TAG, "Gremlin: web USB keyboard + mouse starting");
 
     const tusb_desc_device_t *dev; const uint8_t *cfg; const char **strs; int nstr;
     hid_get_descriptors(&dev, &cfg, &strs, &nstr);

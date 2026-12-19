@@ -1,6 +1,6 @@
-# Osprey — USB HID (keyboard + mouse + consumer), WiFi station, web UI + WebSocket.
+# Gremlin — USB HID (keyboard + mouse + consumer), WiFi station, web UI + WebSocket.
 idf_component_register(
-    SRCS "osprey_main.c"
+    SRCS "gremlin_main.c"
          "hid_dev.c"
          "log_buf.c"
          "wifi_net.c"

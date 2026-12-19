@@ -1,4 +1,4 @@
-// Osprey — WiFi credentials.
+// Gremlin — WiFi credentials.
 //
 //   1. cp main/wifi_creds.h.example main/wifi_creds.h
 //   2. fill in your SSID / password below
@@ -6,5 +6,5 @@
 // main/wifi_creds.h is gitignored on purpose — never commit real credentials.
 #pragma once
 
-#define OSPREY_WIFI_SSID  "your-ssid"
-#define OSPREY_WIFI_PASS  "your-password"
+#define GREMLIN_WIFI_SSID  "your-ssid"
+#define GREMLIN_WIFI_PASS  "your-password"

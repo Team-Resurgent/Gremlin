@@ -1,4 +1,4 @@
-// Osprey — ESP_LOG ring buffer (see log_buf.h).
+// Gremlin — ESP_LOG ring buffer (see log_buf.h).
 #include <stdarg.h>
 #include <stdio.h>
 #include <string.h>

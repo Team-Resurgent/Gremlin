@@ -1,4 +1,4 @@
-// Osprey — USB HID keyboard + mouse + consumer-control device.
+// Gremlin — USB HID keyboard + mouse + consumer-control device.
 //
 // Three HID interfaces (keyboard and mouse use the boot protocol, so they work
 // in a BIOS/UEFI too; consumer control carries media/volume keys). Everything

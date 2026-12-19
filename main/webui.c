@@ -1,4 +1,4 @@
-// Osprey — HTTP server: serves the web UI, a WebSocket (/ws) that carries live
+// Gremlin — HTTP server: serves the web UI, a WebSocket (/ws) that carries live
 // keyboard/mouse events, and a small REST API for scripts.
 //
 //   GET /                          the keyboard/trackpad page (setup page in AP mode)
@@ -31,7 +31,7 @@
 #include "wifi_net.h"
 #include "log_buf.h"
 
-static const char *TAG = "osprey.web";
+static const char *TAG = "gremlin.web";
 
 extern const char index_html_start[] asm("_binary_index_html_start");
 extern const char index_html_end[]   asm("_binary_index_html_end");
@@ -54,7 +54,7 @@ static esp_err_t setup_get(httpd_req_t *req) {
 
 static esp_err_t root_get(httpd_req_t *req) {
     // While provisioning, the root IS the setup page (captive portals land here).
-    if (wifi_net_mode() == OSPREY_NET_AP_SETUP) return setup_get(req);
+    if (wifi_net_mode() == GREMLIN_NET_AP_SETUP) return setup_get(req);
     httpd_resp_set_type(req, "text/html");
     return httpd_resp_send(req, index_html_start, index_html_end - index_html_start - 1);
 }
@@ -64,7 +64,7 @@ static esp_err_t root_get(httpd_req_t *req) {
 // setup page so the phone's sign-in sheet opens it.
 static esp_err_t err_404(httpd_req_t *req, httpd_err_code_t err) {
     (void)err;
-    if (wifi_net_mode() == OSPREY_NET_AP_SETUP) {
+    if (wifi_net_mode() == GREMLIN_NET_AP_SETUP) {
         httpd_resp_set_status(req, "302 Found");
         httpd_resp_set_hdr(req, "Location", "http://192.168.4.1/setup");
         return httpd_resp_send(req, NULL, 0);
@@ -269,7 +269,7 @@ static esp_err_t status_get(httpd_req_t *req) {
     char body[400];
     snprintf(body, sizeof(body),
         "{\"mounted\":%d,\"ip\":\"%s\",\"rssi\":%d,"
-        "\"mode\":\"%s\",\"ssid\":\"%s\",\"hostname\":\"" OSPREY_HOSTNAME "\","
+        "\"mode\":\"%s\",\"ssid\":\"%s\",\"hostname\":\"" GREMLIN_HOSTNAME "\","
         "\"wps\":\"%s\",\"wps_remaining\":%d,"
         "\"reports\":%lu,\"dropped\":%lu,\"leds\":%u,\"free_heap\":%u}",
         tud_mounted() ? 1 : 0, ip, rssi,

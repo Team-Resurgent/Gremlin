@@ -1,4 +1,4 @@
-## Managed component dependencies for the Osprey controller emulator.
+## Managed component dependencies for the Gremlin controller emulator.
 dependencies:
   idf:
     version: ">=5.5"

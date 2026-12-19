@@ -1,4 +1,4 @@
-// Osprey — captures ESP_LOG output into a ring buffer so the web UI can show it.
+// Gremlin — captures ESP_LOG output into a ring buffer so the web UI can show it.
 #pragma once
 #include <stddef.h>
 #include <stdint.h>

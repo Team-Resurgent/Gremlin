@@ -1,4 +1,4 @@
-// Osprey — onboard WS2812 status LED (see led_status.h). Timing/behavior ported
+// Gremlin — onboard WS2812 status LED (see led_status.h). Timing/behavior ported
 // from Kratos's led_controller status pixel.
 #include "led_status.h"
 #include "wifi_net.h"
@@ -7,7 +7,7 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 
-static const char *TAG = "osprey.led";
+static const char *TAG = "gremlin.led";
 
 #define BREATHE_MS 2400    // AP setup: slow up/down
 #define BLINK_MS   1000    // WPS: hard on/off
@@ -35,12 +35,12 @@ static void set_white(uint8_t level) {
 static void led_task(void *arg) {
     (void)arg;
     uint32_t frame = 0;
-    osprey_net_mode_t last_mode = OSPREY_NET_STA;
+    gremlin_net_mode_t last_mode = GREMLIN_NET_STA;
     for (;;) {
-        osprey_net_mode_t mode = wifi_net_mode();
+        gremlin_net_mode_t mode = wifi_net_mode();
         if (mode != last_mode) { frame = 0; last_mode = mode; }
 
-        if (mode == OSPREY_NET_AP_SETUP) {
+        if (mode == GREMLIN_NET_AP_SETUP) {
             uint32_t period = BREATHE_MS / REFRESH_MS;
             uint32_t half = period / 2;
             uint32_t phase = frame % period;
@@ -48,7 +48,7 @@ static void led_task(void *arg) {
                                           : ((period - phase) * 255 / half);
             if (level < 24) level = 24;             // dim floor so it's always visible
             set_white((uint8_t)level);
-        } else if (mode == OSPREY_NET_WPS) {
+        } else if (mode == GREMLIN_NET_WPS) {
             uint32_t period = BLINK_MS / REFRESH_MS;
             uint32_t phase = frame % period;
             set_white(phase < period / 2 ? 255 : 0);
@@ -64,7 +64,7 @@ static void led_task(void *arg) {
 
 void led_status_start(void) {
     led_strip_config_t strip_cfg = {
-        .strip_gpio_num = OSPREY_LED_GPIO,
+        .strip_gpio_num = GREMLIN_LED_GPIO,
         .max_leds = 1,
         .led_pixel_format = LED_PIXEL_FORMAT_GRB,
         .led_model = LED_MODEL_WS2812,
@@ -73,10 +73,10 @@ void led_status_start(void) {
         .resolution_hz = 10 * 1000 * 1000,
     };
     if (led_strip_new_rmt_device(&strip_cfg, &rmt_cfg, &s_strip) != ESP_OK) {
-        ESP_LOGW(TAG, "no WS2812 on GPIO%d — status LED disabled", OSPREY_LED_GPIO);
+        ESP_LOGW(TAG, "no WS2812 on GPIO%d — status LED disabled", GREMLIN_LED_GPIO);
         return;
     }
     led_strip_clear(s_strip);
     xTaskCreate(led_task, "led_status", 2560, NULL, tskIDLE_PRIORITY + 1, &s_task);
-    ESP_LOGI(TAG, "status LED on GPIO%d", OSPREY_LED_GPIO);
+    ESP_LOGI(TAG, "status LED on GPIO%d", GREMLIN_LED_GPIO);
 }

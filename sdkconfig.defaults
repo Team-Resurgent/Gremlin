@@ -11,12 +11,12 @@ CONFIG_PARTITION_TABLE_CUSTOM=y
 CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
 CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y
 
-# OTA: confirm-or-rollback. A freshly flashed image boots PENDING_VERIFY; Osprey
+# OTA: confirm-or-rollback. A freshly flashed image boots PENDING_VERIFY; Gremlin
 # calls esp_ota_mark_app_valid_cancel_rollback() once it's fully up (app_main),
 # so an image that crashes before then is rolled back to the previous slot.
 CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y
 
-# TinyUSB device stack (esp_tinyusb). Osprey supplies its own descriptors and
+# TinyUSB device stack (esp_tinyusb). Gremlin supplies its own descriptors and
 # uses TinyUSB's stock HID class: keyboard + mouse + consumer-control interfaces.
 CONFIG_TINYUSB_DEBUG_LEVEL=1
 CONFIG_TINYUSB_HID_COUNT=3

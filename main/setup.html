@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Osprey Setup</title>
+<title>Gremlin Setup</title>
 <style>
   :root { --bg:#0f1318; --panel:#18202a; --edge:#2a3644; --txt:#d5e1ee;
           --dim:#7b8ea3; --hot:#4aa3ff; }
@@ -35,7 +35,7 @@
 </head>
 <body>
 <main>
-  <h1>OSPREY</h1>
+  <h1>GREMLIN</h1>
   <div class="sub">WiFi setup</div>
   <div id="msg"></div>
 
@@ -51,8 +51,8 @@
   <div class="card">
     <h2>Or use WPS (no phone needed)</h2>
     <div style="color:var(--dim);font-size:13px"><b style="color:var(--txt)">Hold
-    the BOOT button ~3 s</b> on Osprey (LED blinks white), then press your router's
-    <b style="color:var(--txt)">WPS</b> button within two minutes — Osprey joins and
+    the BOOT button ~3 s</b> on Gremlin (LED blinks white), then press your router's
+    <b style="color:var(--txt)">WPS</b> button within two minutes — Gremlin joins and
     saves the network on its own. (Short-press BOOT any time to reopen this setup
     portal, LED breathes white.) You can also trigger WPS below.</div>
     <button onclick="wps()" id="wpsBtn">START WPS</button>
@@ -61,8 +61,8 @@
   <div class="card">
     <h2>After joining</h2>
     <div style="color:var(--dim);font-size:13px">Reconnect your phone to your
-    own WiFi and find Osprey at <b style="color:var(--txt)">http://osprey.local/</b>
-    (or its IP from your router's device list — hostname "osprey").</div>
+    own WiFi and find Gremlin at <b style="color:var(--txt)">http://gremlin.local/</b>
+    (or its IP from your router's device list — hostname "gremlin").</div>
   </div>
 </main>
 <script>
@@ -96,24 +96,24 @@ async function save() {
   try {
     const r = await (await fetch(`/api/wifi/save?ssid=${encodeURIComponent(ssid)}` +
                                  `&pass=${encodeURIComponent(pass)}`)).json();
-    if (r.ok) msg(`Saved. Osprey is joining "${ssid}" now.\n` +
-                  'Reconnect to your own WiFi and open http://osprey.local/');
+    if (r.ok) msg(`Saved. Gremlin is joining "${ssid}" now.\n` +
+                  'Reconnect to your own WiFi and open http://gremlin.local/');
     else msg('Error: ' + r.error);
-  } catch (e) { msg('Osprey did not answer — it may already be switching.'); }
+  } catch (e) { msg('Gremlin did not answer — it may already be switching.'); }
 }
 
 let wpsPoll = null;
 async function wps() {
   msg('Press the WPS button on your router…');
   try { await fetch('/api/wps/start'); } catch (e) {}
-  msg('WPS running — this network may disappear while Osprey negotiates.\n' +
-      'When it succeeds, find Osprey at http://osprey.local/');
+  msg('WPS running — this network may disappear while Gremlin negotiates.\n' +
+      'When it succeeds, find Gremlin at http://gremlin.local/');
   if (wpsPoll) clearInterval(wpsPoll);
   wpsPoll = setInterval(async () => {
     try {
       const s = await (await fetch('/api/status')).json();
       if (s.wps === 'connecting') msg(`WPS: waiting for router… ${s.wps_remaining}s left`);
-      else if (s.wps === 'connected') { msg(`Joined "${s.ssid}" — open http://osprey.local/`);
+      else if (s.wps === 'connected') { msg(`Joined "${s.ssid}" — open http://gremlin.local/`);
                                         clearInterval(wpsPoll); }
       else if (s.wps === 'failed') { msg('WPS failed or timed out — try again.');
                                      clearInterval(wpsPoll); }

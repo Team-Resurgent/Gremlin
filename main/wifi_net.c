@@ -1,9 +1,9 @@
-// Osprey — WiFi manager, modeled on Kratos's network_manager:
+// Gremlin — WiFi manager, modeled on Kratos's network_manager:
 //   * STA with credentials in NVS (seeded once from wifi_creds.h if present).
-//   * No credentials -> open SoftAP "Osprey-Setup" with a captive-portal DNS
+//   * No credentials -> open SoftAP "Gremlin-Setup" with a captive-portal DNS
 //     (every A query answered with the AP IP) so the setup page pops up.
 //   * WPS push-button join (120 s); negotiated credentials are persisted.
-//   * mDNS: http://osprey.local/ (plus the DHCP hostname for router UIs).
+//   * mDNS: http://gremlin.local/ (plus the DHCP hostname for router UIs).
 //
 // USB always comes up before this runs: Falcon (the sibling camera emulator)
 // showed radio bring-up can disturb the Xbox's timing-strict USB enumeration.
@@ -29,14 +29,14 @@
 #  endif
 #endif
 
-static const char *TAG = "osprey.wifi";
+static const char *TAG = "gremlin.wifi";
 
-#define NVS_NS       "talon"   // legacy namespace name kept so stored WiFi creds survive
+#define NVS_NS       "gremlin"
 #define WPS_TIMEOUT_S 120
 
 static esp_netif_t *s_sta_netif, *s_ap_netif;
-static volatile osprey_net_mode_t  s_mode = OSPREY_NET_STA;
-static volatile osprey_wps_state_t s_wps_state = OSPREY_WPS_IDLE;
+static volatile gremlin_net_mode_t  s_mode = GREMLIN_NET_STA;
+static volatile gremlin_wps_state_t s_wps_state = GREMLIN_WPS_IDLE;
 static int64_t s_wps_start_us;
 static volatile bool s_up;
 static volatile bool s_ever_connected;    // got an IP at least once this boot
@@ -62,11 +62,11 @@ static void creds_load(void) {
         nvs_get_str(h, "pass", s_pass, &n);
         nvs_close(h);
     }
-#if defined(OSPREY_WIFI_SSID)
+#if defined(GREMLIN_WIFI_SSID)
     if (s_ssid[0] == '\0') {
         // First boot with compiled-in seed credentials: adopt and persist them.
-        strlcpy(s_ssid, OSPREY_WIFI_SSID, sizeof(s_ssid));
-        strlcpy(s_pass, OSPREY_WIFI_PASS, sizeof(s_pass));
+        strlcpy(s_ssid, GREMLIN_WIFI_SSID, sizeof(s_ssid));
+        strlcpy(s_pass, GREMLIN_WIFI_PASS, sizeof(s_pass));
         if (s_ssid[0]) {
             nvs_handle_t w;
             if (nvs_open(NVS_NS, NVS_READWRITE, &w) == ESP_OK) {
@@ -106,11 +106,11 @@ static void creds_erase(void) {
 
 bool wifi_net_has_creds(void) { return s_ssid[0] != '\0'; }
 const char *wifi_net_ssid(void) { return s_ssid; }
-osprey_net_mode_t wifi_net_mode(void) { return s_mode; }
-osprey_wps_state_t wifi_net_wps_state(void) { return s_wps_state; }
+gremlin_net_mode_t wifi_net_mode(void) { return s_mode; }
+gremlin_wps_state_t wifi_net_wps_state(void) { return s_wps_state; }
 
 int wifi_net_wps_remaining(void) {
-    if (s_wps_state != OSPREY_WPS_CONNECTING) return 0;
+    if (s_wps_state != GREMLIN_WPS_CONNECTING) return 0;
     int elapsed = (int)((esp_timer_get_time() - s_wps_start_us) / 1000000);
     return elapsed >= WPS_TIMEOUT_S ? 0 : WPS_TIMEOUT_S - elapsed;
 }
@@ -122,10 +122,10 @@ static void start_mdns(void) {
     if (!inited) {
         if (mdns_init() != ESP_OK) return;
         inited = true;
-        mdns_hostname_set(OSPREY_HOSTNAME);
-        mdns_instance_name_set("Osprey USB Keyboard & Mouse");
+        mdns_hostname_set(GREMLIN_HOSTNAME);
+        mdns_instance_name_set("Gremlin USB Keyboard & Mouse");
         mdns_service_add(NULL, "_http", "_tcp", 80, NULL, 0);
-        ESP_LOGI(TAG, "mDNS up: http://" OSPREY_HOSTNAME ".local/");
+        ESP_LOGI(TAG, "mDNS up: http://" GREMLIN_HOSTNAME ".local/");
     }
 }
 
@@ -210,7 +210,7 @@ static void arm_fallback(void) {
 
 static void fallback_timer_cb(void *arg) {
     (void)arg;
-    if (!s_up && s_mode == OSPREY_NET_STA && !s_ever_connected) {
+    if (!s_up && s_mode == GREMLIN_NET_STA && !s_ever_connected) {
         ESP_LOGW(TAG, "no connection in %d s — stored WiFi looks invalid, entering setup AP",
                  STA_FALLBACK_MS / 1000);
         wifi_net_enter_setup();
@@ -218,7 +218,7 @@ static void fallback_timer_cb(void *arg) {
 }
 
 static void begin_sta(void) {
-    s_mode = OSPREY_NET_STA;
+    s_mode = GREMLIN_NET_STA;
     wifi_config_t wc = { 0 };
     strlcpy((char *)wc.sta.ssid, s_ssid, sizeof(wc.sta.ssid));
     strlcpy((char *)wc.sta.password, s_pass, sizeof(wc.sta.password));
@@ -230,18 +230,18 @@ static void begin_sta(void) {
 }
 
 void wifi_net_enter_setup(void) {
-    if (s_wps_state == OSPREY_WPS_CONNECTING) {
+    if (s_wps_state == GREMLIN_WPS_CONNECTING) {
         esp_wifi_wps_disable();
-        s_wps_state = OSPREY_WPS_IDLE;
+        s_wps_state = GREMLIN_WPS_IDLE;
     }
     s_up = false;
-    s_mode = OSPREY_NET_AP_SETUP;
+    s_mode = GREMLIN_NET_AP_SETUP;
     esp_wifi_disconnect();
 
     // APSTA (not bare AP) so the setup page's network scan still works.
     wifi_config_t ap = { 0 };
-    strlcpy((char *)ap.ap.ssid, OSPREY_AP_SSID, sizeof(ap.ap.ssid));
-    ap.ap.ssid_len = strlen(OSPREY_AP_SSID);
+    strlcpy((char *)ap.ap.ssid, GREMLIN_AP_SSID, sizeof(ap.ap.ssid));
+    ap.ap.ssid_len = strlen(GREMLIN_AP_SSID);
     ap.ap.authmode = WIFI_AUTH_OPEN;
     ap.ap.max_connection = 4;
     ap.ap.channel = 1;
@@ -252,7 +252,7 @@ void wifi_net_enter_setup(void) {
     esp_netif_get_ip_info(s_ap_netif, &ip);
     captive_dns_start(ip.ip.addr);
     start_mdns();
-    ESP_LOGI(TAG, "setup AP '%s' up at " IPSTR, OSPREY_AP_SSID, IP2STR(&ip.ip));
+    ESP_LOGI(TAG, "setup AP '%s' up at " IPSTR, GREMLIN_AP_SSID, IP2STR(&ip.ip));
 }
 
 static void leave_setup(void) {
@@ -264,7 +264,7 @@ static void leave_setup(void) {
 // the SoftAP is still up (the Kratos trick).
 static void apply_timer_cb(void *arg) {
     (void)arg;
-    if (s_mode == OSPREY_NET_AP_SETUP) leave_setup();
+    if (s_mode == GREMLIN_NET_AP_SETUP) leave_setup();
     begin_sta();
 }
 
@@ -278,14 +278,14 @@ void wifi_net_save_creds(const char *ssid, const char *pass) {
 void wifi_net_forget(void) {
     creds_erase();
     ESP_LOGI(TAG, "credentials erased — entering setup mode");
-    if (s_mode == OSPREY_NET_AP_SETUP) return;
+    if (s_mode == GREMLIN_NET_AP_SETUP) return;
     wifi_net_enter_setup();
 }
 
 void wifi_net_start_wps(void) {
-    if (s_wps_state == OSPREY_WPS_CONNECTING) return;
-    if (s_mode == OSPREY_NET_AP_SETUP) leave_setup();
-    s_mode = OSPREY_NET_WPS;
+    if (s_wps_state == GREMLIN_WPS_CONNECTING) return;
+    if (s_mode == GREMLIN_NET_AP_SETUP) leave_setup();
+    s_mode = GREMLIN_NET_WPS;
     s_up = false;
     esp_wifi_disconnect();
     esp_wifi_set_mode(WIFI_MODE_STA);
@@ -294,12 +294,12 @@ void wifi_net_start_wps(void) {
     if (esp_wifi_wps_enable(&cfg) != ESP_OK || esp_wifi_wps_start(0) != ESP_OK) {
         ESP_LOGE(TAG, "WPS start failed");
         esp_wifi_wps_disable();
-        s_wps_state = OSPREY_WPS_FAILED;
+        s_wps_state = GREMLIN_WPS_FAILED;
         if (wifi_net_has_creds()) begin_sta();
         else wifi_net_enter_setup();
         return;
     }
-    s_wps_state = OSPREY_WPS_CONNECTING;
+    s_wps_state = GREMLIN_WPS_CONNECTING;
     s_wps_start_us = esp_timer_get_time();
     ESP_LOGI(TAG, "WPS push-button negotiation started (%d s window)", WPS_TIMEOUT_S);
 }
@@ -347,13 +347,13 @@ static void on_wifi(void *arg, esp_event_base_t base, int32_t id, void *data) {
     if (base == WIFI_EVENT) {
         switch (id) {
         case WIFI_EVENT_STA_START:
-            if (s_mode == OSPREY_NET_STA && wifi_net_has_creds()) esp_wifi_connect();
+            if (s_mode == GREMLIN_NET_STA && wifi_net_has_creds()) esp_wifi_connect();
             break;
         case WIFI_EVENT_STA_DISCONNECTED:
             s_up = false;
             // Reconnect only in plain STA mode: during WPS the supplicant owns
             // the connection, and in setup mode the STA is down on purpose.
-            if (s_mode == OSPREY_NET_STA && wifi_net_has_creds()) esp_wifi_connect();
+            if (s_mode == GREMLIN_NET_STA && wifi_net_has_creds()) esp_wifi_connect();
             break;
         case WIFI_EVENT_STA_WPS_ER_SUCCESS: {
             // WPS negotiated credentials. Multi-AP responses carry them in the
@@ -367,7 +367,7 @@ static void on_wifi(void *arg, esp_event_base_t base, int32_t id, void *data) {
             }
             esp_wifi_wps_disable();
             ESP_LOGI(TAG, "WPS success — connecting");
-            s_mode = OSPREY_NET_STA;
+            s_mode = GREMLIN_NET_STA;
             esp_wifi_connect();
             break;
         }
@@ -375,7 +375,7 @@ static void on_wifi(void *arg, esp_event_base_t base, int32_t id, void *data) {
         case WIFI_EVENT_STA_WPS_ER_TIMEOUT:
             ESP_LOGW(TAG, "WPS %s", id == WIFI_EVENT_STA_WPS_ER_TIMEOUT ? "timed out" : "failed");
             esp_wifi_wps_disable();
-            s_wps_state = OSPREY_WPS_FAILED;
+            s_wps_state = GREMLIN_WPS_FAILED;
             if (wifi_net_has_creds()) begin_sta();
             else wifi_net_enter_setup();
             break;
@@ -388,17 +388,17 @@ static void on_wifi(void *arg, esp_event_base_t base, int32_t id, void *data) {
         s_up = true;
         s_ever_connected = true;
         esp_timer_stop(s_fallback_timer);       // creds are good; cancel AP fallback
-        if (s_wps_state == OSPREY_WPS_CONNECTING) {
+        if (s_wps_state == GREMLIN_WPS_CONNECTING) {
             // Persist what WPS negotiated so the next boot joins directly.
             wifi_config_t wc = { 0 };
             esp_wifi_get_config(WIFI_IF_STA, &wc);
             creds_store((const char *)wc.sta.ssid, (const char *)wc.sta.password);
-            s_wps_state = OSPREY_WPS_CONNECTED;
+            s_wps_state = GREMLIN_WPS_CONNECTED;
             ESP_LOGI(TAG, "WPS credentials persisted (ssid=%s)", s_ssid);
         }
-        s_mode = OSPREY_NET_STA;
+        s_mode = GREMLIN_NET_STA;
         start_mdns();
-        ESP_LOGI(TAG, "wifi up — web UI at http://%s/ (http://" OSPREY_HOSTNAME ".local/)", s_ip);
+        ESP_LOGI(TAG, "wifi up — web UI at http://%s/ (http://" GREMLIN_HOSTNAME ".local/)", s_ip);
     }
 }
 
@@ -422,7 +422,7 @@ void wifi_net_start(void) {
     ESP_ERROR_CHECK(esp_event_loop_create_default());
     s_sta_netif = esp_netif_create_default_wifi_sta();
     s_ap_netif  = esp_netif_create_default_wifi_ap();
-    esp_netif_set_hostname(s_sta_netif, OSPREY_HOSTNAME);   // router UI name
+    esp_netif_set_hostname(s_sta_netif, GREMLIN_HOSTNAME);   // router UI name
 
     const esp_timer_create_args_t ta = { .callback = apply_timer_cb, .name = "wifi_apply" };
     ESP_ERROR_CHECK(esp_timer_create(&ta, &s_apply_timer));
@@ -438,7 +438,7 @@ void wifi_net_start(void) {
     // and MIN_MODEM dozing has caused minute-scale stalls on sibling projects.
     creds_load();
     if (wifi_net_has_creds()) {
-        s_mode = OSPREY_NET_STA;
+        s_mode = GREMLIN_NET_STA;
         wifi_config_t wc = { 0 };
         strlcpy((char *)wc.sta.ssid, s_ssid, sizeof(wc.sta.ssid));
         strlcpy((char *)wc.sta.password, s_pass, sizeof(wc.sta.password));
@@ -446,12 +446,12 @@ void wifi_net_start(void) {
         esp_wifi_set_config(WIFI_IF_STA, &wc);
     } else {
         ESP_LOGI(TAG, "no stored credentials — starting in setup mode");
-        s_mode = OSPREY_NET_AP_SETUP;
+        s_mode = GREMLIN_NET_AP_SETUP;
     }
     esp_wifi_set_ps(WIFI_PS_NONE);
     ESP_ERROR_CHECK(esp_wifi_start());
 
     // STA connect happens on WIFI_EVENT_STA_START; the AP needs explicit setup.
-    if (s_mode == OSPREY_NET_AP_SETUP) wifi_net_enter_setup();
+    if (s_mode == GREMLIN_NET_AP_SETUP) wifi_net_enter_setup();
     else arm_fallback();   // bad stored creds -> setup AP after STA_FALLBACK_MS
 }

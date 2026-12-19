@@ -1,4 +1,4 @@
-// Osprey — onboard WS2812 status LED (GPIO48 on this board). Mirrors Kratos's
+// Gremlin — onboard WS2812 status LED (GPIO48 on this board). Mirrors Kratos's
 // convention: breathing white while the SoftAP setup portal is up, blinking
 // white during a WPS window, otherwise off.
 #pragma once
@@ -7,8 +7,8 @@
 extern "C" {
 #endif
 
-#ifndef OSPREY_LED_GPIO
-#define OSPREY_LED_GPIO 48          // onboard WS2812 RGB LED
+#ifndef GREMLIN_LED_GPIO
+#define GREMLIN_LED_GPIO 48          // onboard WS2812 RGB LED
 #endif
 
 // Start the status-LED render task. Safe to call if the board has no WS2812 on

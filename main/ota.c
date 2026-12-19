@@ -1,5 +1,5 @@
-// Osprey — over-the-air firmware update. A POST of a raw osprey.bin to /api/ota
-// is streamed straight into the inactive OTA slot; on success Osprey reboots into
+// Gremlin — over-the-air firmware update. A POST of a raw gremlin.bin to /api/ota
+// is streamed straight into the inactive OTA slot; on success Gremlin reboots into
 // it, and the bootloader rolls back if the new image doesn't confirm itself.
 #include <string.h>
 #include "esp_log.h"
@@ -11,7 +11,7 @@
 
 void hid_ota_quiesce(void);
 
-static const char *TAG = "osprey.ota";
+static const char *TAG = "gremlin.ota";
 
 // Mark the running image valid once we're up, so a good boot cancels the
 // rollback the previous OTA armed. Called from app_main after services start.

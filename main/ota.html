@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Osprey OTA</title>
+<title>Gremlin OTA</title>
 <style>
   :root { --bg:#0f1318; --panel:#18202a; --edge:#2a3644; --txt:#d5e1ee;
           --dim:#7b8ea3; --hot:#4aa3ff; --b:#d0453f; }
@@ -26,9 +26,9 @@
 </head>
 <body>
 <main>
-  <h1>OSPREY</h1>
+  <h1>GREMLIN</h1>
   <div class="sub">firmware update</div>
-  <div class="drop" id="drop">Drop <b>osprey.bin</b> here, or tap to choose.
+  <div class="drop" id="drop">Drop <b>gremlin.bin</b> here, or tap to choose.
     <input type="file" id="file" accept=".bin" hidden></div>
   <div class="bar" id="bar"><div id="fill"></div></div>
   <div id="msg"></div>
@@ -54,8 +54,8 @@ function upload(f) {
   xhr.upload.onprogress = e => { if (e.lengthComputable) fill.style.width = (e.loaded/e.total*100)+'%'; };
   xhr.onload = () => {
     if (xhr.status === 200) {
-      msg.textContent = 'Update flashed. Osprey is rebooting into the new firmware.\n' +
-                        'It will be back at http://osprey.local/ in a few seconds.';
+      msg.textContent = 'Update flashed. Gremlin is rebooting into the new firmware.\n' +
+                        'It will be back at http://gremlin.local/ in a few seconds.';
     } else {
       msg.textContent = 'Update failed: ' + (xhr.responseText || xhr.status);
     }

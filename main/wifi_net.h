@@ -1,5 +1,5 @@
-// Osprey — WiFi manager: STA with NVS-stored credentials, SoftAP provisioning
-// with captive portal, WPS push-button join, and mDNS (osprey.local).
+// Gremlin — WiFi manager: STA with NVS-stored credentials, SoftAP provisioning
+// with captive portal, WPS push-button join, and mDNS (gremlin.local).
 #pragma once
 #include <stdbool.h>
 #include <stddef.h>
@@ -9,21 +9,21 @@
 extern "C" {
 #endif
 
-#define OSPREY_HOSTNAME  "osprey"         // mDNS + DHCP name -> http://osprey.local/
-#define OSPREY_AP_SSID   "Osprey-Setup"    // open provisioning AP
+#define GREMLIN_HOSTNAME  "gremlin"         // mDNS + DHCP name -> http://gremlin.local/
+#define GREMLIN_AP_SSID   "Gremlin-Setup"    // open provisioning AP
 
 typedef enum {
-    OSPREY_NET_STA,        // joined (or joining) the stored network
-    OSPREY_NET_AP_SETUP,   // SoftAP provisioning portal up
-    OSPREY_NET_WPS,        // WPS push-button negotiation running
-} osprey_net_mode_t;
+    GREMLIN_NET_STA,        // joined (or joining) the stored network
+    GREMLIN_NET_AP_SETUP,   // SoftAP provisioning portal up
+    GREMLIN_NET_WPS,        // WPS push-button negotiation running
+} gremlin_net_mode_t;
 
 typedef enum {
-    OSPREY_WPS_IDLE,
-    OSPREY_WPS_CONNECTING,
-    OSPREY_WPS_CONNECTED,
-    OSPREY_WPS_FAILED,
-} osprey_wps_state_t;
+    GREMLIN_WPS_IDLE,
+    GREMLIN_WPS_CONNECTING,
+    GREMLIN_WPS_CONNECTED,
+    GREMLIN_WPS_FAILED,
+} gremlin_wps_state_t;
 
 // Bring the radio up: STA when credentials are stored (NVS, seeded once from
 // wifi_creds.h if present), otherwise straight into SoftAP provisioning.
@@ -32,8 +32,8 @@ void wifi_net_start(void);
 // True once an IP is held on the STA interface; ip/rssi valid only then.
 bool wifi_net_up(char ip_out[16], int *rssi_out);
 
-osprey_net_mode_t  wifi_net_mode(void);
-osprey_wps_state_t wifi_net_wps_state(void);
+gremlin_net_mode_t  wifi_net_mode(void);
+gremlin_wps_state_t wifi_net_wps_state(void);
 int  wifi_net_wps_remaining(void);              // seconds left, 0 when not running
 bool wifi_net_has_creds(void);
 const char *wifi_net_ssid(void);                // stored SSID ("" when none)

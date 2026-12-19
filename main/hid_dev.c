@@ -1,4 +1,4 @@
-// Osprey — USB HID keyboard + mouse + consumer control.
+// Gremlin — USB HID keyboard + mouse + consumer control.
 //
 // Interfaces: 0 keyboard (boot), 1 mouse (boot), 2 consumer control. One task
 // owns all endpoint writes; producers push small events onto a queue (ordered:
@@ -14,14 +14,14 @@
 #include "freertos/task.h"
 #include "hid_dev.h"
 
-static const char *TAG = "osprey.hid";
+static const char *TAG = "gremlin.hid";
 
 #define ITF_KBD  0
 #define ITF_MOUSE 1
 #define ITF_CONS 2
 
-#define OSPREY_USB_VID 0x303A    // Espressif's VID — replace for a product
-#define OSPREY_USB_PID 0x4F50    // placeholder PID for development
+#define GREMLIN_USB_VID 0x303A    // Espressif's VID — replace for a product
+#define GREMLIN_USB_PID 0x4752    // placeholder PID for development
 
 volatile uint8_t  g_hid_leds;
 volatile uint32_t g_hid_reports, g_hid_dropped;
@@ -49,8 +49,8 @@ static const tusb_desc_device_t s_device_desc = {
     .bDeviceSubClass    = 0x00,
     .bDeviceProtocol    = 0x00,
     .bMaxPacketSize0    = CFG_TUD_ENDPOINT0_SIZE,
-    .idVendor           = OSPREY_USB_VID,
-    .idProduct          = OSPREY_USB_PID,
+    .idVendor           = GREMLIN_USB_VID,
+    .idProduct          = GREMLIN_USB_PID,
     .bcdDevice          = 0x0100,
     .iManufacturer      = 1,
     .iProduct           = 2,
@@ -68,12 +68,12 @@ void hid_get_descriptors(const tusb_desc_device_t **dev, const uint8_t **cfg,
     snprintf(s_serial, sizeof(s_serial), "%02X%02X%02X%02X%02X%02X",
              mac[0], mac[1], mac[2], mac[3], mac[4], mac[5]);
     s_strings[0] = (const char[]){ 0x09, 0x04 };   // LangID 0x0409
-    s_strings[1] = "Osprey";
-    s_strings[2] = "Osprey Web Keyboard & Mouse";
+    s_strings[1] = "Gremlin";
+    s_strings[2] = "Gremlin Web Keyboard & Mouse";
     s_strings[3] = s_serial;
-    s_strings[4] = "Osprey Keyboard";
-    s_strings[5] = "Osprey Mouse";
-    s_strings[6] = "Osprey Media Keys";
+    s_strings[4] = "Gremlin Keyboard";
+    s_strings[5] = "Gremlin Mouse";
+    s_strings[6] = "Gremlin Media Keys";
     *dev = &s_device_desc; *cfg = s_config_desc; *strs = s_strings; *nstr = 7;
 }
 
