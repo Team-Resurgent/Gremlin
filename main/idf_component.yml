@@ -1,0 +1,10 @@
+## Managed component dependencies for the Osprey controller emulator.
+dependencies:
+  idf:
+    version: ">=5.5"
+  espressif/esp_tinyusb:
+    version: "^1.4.0"
+  espressif/mdns:
+    version: "^1.2.0"
+  espressif/led_strip:
+    version: "^2.5.3"

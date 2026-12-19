@@ -1,0 +1,31 @@
+CONFIG_IDF_TARGET="esp32s3"
+
+# The native USB-OTG port is the emulated controller, so the console + flashing
+# must use UART0 (COM3). USB-Serial-JTAG would fight the TinyUSB device on the PHY.
+CONFIG_ESP_CONSOLE_UART_DEFAULT=y
+CONFIG_ESP_CONSOLE_SECONDARY_NONE=y
+CONFIG_ESP_CONSOLE_UART_BAUDRATE=115200
+
+# Partition table (single app; adjust flash size to your board).
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
+CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y
+
+# OTA: confirm-or-rollback. A freshly flashed image boots PENDING_VERIFY; Osprey
+# calls esp_ota_mark_app_valid_cancel_rollback() once it's fully up (app_main),
+# so an image that crashes before then is rolled back to the previous slot.
+CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y
+
+# TinyUSB device stack (esp_tinyusb). Osprey supplies its own descriptors and
+# uses TinyUSB's stock HID class: keyboard + mouse + consumer-control interfaces.
+CONFIG_TINYUSB_DEBUG_LEVEL=1
+CONFIG_TINYUSB_HID_COUNT=3
+CONFIG_TINYUSB_HID_BUFSIZE=16
+
+# Force TinyUSB dwc2 SLAVE mode: the ESP32-S3 OTG DMA engine corrupts the EP0
+# SETUP doepdma pointer and crashes. Slave/FIFO mode copies via CPU and is
+# stable; tiny HID reports are trivial load.
+CONFIG_TINYUSB_MODE_SLAVE=y
+
+# WebSocket support in the HTTP server (live low-latency input from the browser).
+CONFIG_HTTPD_WS_SUPPORT=y
