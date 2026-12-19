@@ -32,3 +32,6 @@ CONFIG_HTTPD_WS_SUPPORT=y
 
 # The log hook + mDNS/WiFi event handlers log from the event-loop task; give it headroom.
 CONFIG_ESP_SYSTEM_EVENT_TASK_STACK_SIZE=4096
+
+# 1 ms scheduler tick so the HID task can pace mouse reports at the USB poll rate.
+CONFIG_FREERTOS_HZ=1000

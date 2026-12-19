@@ -322,7 +322,7 @@ static void hid_task(void *arg) {
             vTaskDelay(pdMS_TO_TICKS(50));
             continue;
         }
-        if (xQueueReceive(s_q, &e, pdMS_TO_TICKS(2)) == pdTRUE) {
+        if (xQueueReceive(s_q, &e, 1) == pdTRUE) {   // 1 tick (1 ms at 1000 Hz); never 0 or the task spins
             // Keep order: motion queued before this key/click goes out first.
             for (int i = 0; i < 40 && flush_motion(); i++) {}
             handle(&e);
