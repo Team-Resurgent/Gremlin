@@ -97,6 +97,12 @@ void tud_hid_set_report_cb(uint8_t instance, uint8_t report_id, hid_report_type_
         g_hid_leds = buffer[0];       // keyboard LEDs (caps/num/scroll)
 }
 
+// USB bus events — logged so a missing/flaky host connection is visible in the web UI.
+void tud_mount_cb(void)   { ESP_LOGI(TAG, "USB mounted (host configured the device)"); }
+void tud_umount_cb(void)  { ESP_LOGW(TAG, "USB unmounted"); }
+void tud_suspend_cb(bool remote_wakeup_en) { ESP_LOGI(TAG, "USB suspended (wakeup=%d)", remote_wakeup_en); }
+void tud_resume_cb(void)  { ESP_LOGI(TAG, "USB resumed"); }
+
 // ---- state + event queue ----------------------------------------------------
 
 enum { EV_KEY, EV_TAP, EV_MBTN, EV_CONS, EV_RELEASE };

@@ -2,6 +2,7 @@
 idf_component_register(
     SRCS "osprey_main.c"
          "hid_dev.c"
+         "log_buf.c"
          "wifi_net.c"
          "webui.c"
          "led_status.c"

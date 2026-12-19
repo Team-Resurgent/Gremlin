@@ -99,6 +99,11 @@
     <div class="row" style="margin-top:6px"><button id="send">Send</button>
       <button id="sendnl">Send + Enter</button></div>
   </div>
+  <details class="card" id="logbox">
+    <summary class="lbl" style="cursor:pointer">Debug log</summary>
+    <pre id="log" style="height:240px;overflow:auto;margin:6px 0;font-size:11px;line-height:1.35;white-space:pre-wrap;word-break:break-all;user-select:text;-webkit-user-select:text;background:#0a0f14;border-radius:8px;padding:6px"></pre>
+    <div class="row"><button id="logclr">Clear</button><button id="logcopy">Copy</button></div>
+  </details>
 </main>
 <script>
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -118,6 +123,22 @@ async function poll() {
   } catch (e) {}
 }
 setInterval(poll, 5000); poll(); connect();
+
+// ---- firmware log viewer ----
+let logNext = 0, logBusy = false;
+async function pollLog() {
+  if (!$('#logbox').open || logBusy) return; logBusy = true;
+  try { const r = await fetch('/api/log?from=' + logNext); const t = await r.text();
+    logNext = +r.headers.get('X-Next') || logNext;
+    if (t) { const el = $('#log'), stick = el.scrollTop + el.clientHeight >= el.scrollHeight - 20;
+      el.textContent += t; if (el.textContent.length > 60000) el.textContent = el.textContent.slice(-40000);
+      if (stick) el.scrollTop = el.scrollHeight; }
+  } catch (e) {} logBusy = false;
+}
+setInterval(pollLog, 1000);
+$('#logbox').addEventListener('toggle', pollLog);
+$('#logclr').onclick = () => $('#log').textContent = '';
+$('#logcopy').onclick = () => navigator.clipboard && navigator.clipboard.writeText($('#log').textContent);
 
 // ---- mouse motion (coalesced to animation frames) ----
 let ax = 0, ay = 0, aw = 0, queued = false;

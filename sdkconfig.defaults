@@ -29,3 +29,6 @@ CONFIG_TINYUSB_MODE_SLAVE=y
 
 # WebSocket support in the HTTP server (live low-latency input from the browser).
 CONFIG_HTTPD_WS_SUPPORT=y
+
+# The log hook + mDNS/WiFi event handlers log from the event-loop task; give it headroom.
+CONFIG_ESP_SYSTEM_EVENT_TASK_STACK_SIZE=4096

@@ -31,6 +31,10 @@ LED pin: `TALON_LED_GPIO` in `main/led_status.h` (GPIO48 on that board).
 - **Capture (desktop browsers)** — click the pad: pointer-lock captures the
   mouse and forwards every key (physical-key accurate). Esc releases.
 
+- **Debug log** — collapsible panel at the bottom of the page showing the live
+  firmware log (USB mount/unmount, WiFi, errors), so you can debug over WiFi
+  without a serial cable. Clear and Copy buttons.
+
 Live input travels over a WebSocket (`/ws`). If the socket drops, Osprey
 releases every key/button so nothing gets stuck on the target.
 
@@ -46,6 +50,7 @@ releases every key/button so nothing gets stuck on the target.
 | `/api/scroll?v=-3` | wheel (`h=` for horizontal) |
 | `/api/release` | release all keys + buttons |
 | `/api/status` | JSON diagnostics |
+| `/api/log?from=N` | firmware log since byte offset N (`X-Next` header = next offset) |
 
 WebSocket text frames: `m dx dy`, `w v h`, `b mask`, `k usage 0|1`, `t text`,
 `c usage`, `r`, `p`.
@@ -56,6 +61,14 @@ Same as Talon: with no stored credentials Osprey starts an open AP
 **`Osprey-Setup`** with a captive portal (or browse to `192.168.4.1`). BOOT
 button short press = setup portal, hold 3 s = WPS. OTA at `/ota` (POST
 `osprey.bin`).
+
+## Troubleshooting
+
+- **`USB: no host` in the page** — plug the *native* USB-C port (not the UART
+  one) into the target, using a data cable. If Windows shows `303A:1001`
+  (USB-Serial-JTAG) instead of Osprey, unplug and replug the native cable once
+  the app is running so it re-enumerates as `303A:4F50`.
+- Check the **Debug log** panel for `USB mounted` / `USB unmounted` events.
 
 ## Build
 
@@ -68,9 +81,8 @@ idf.py build flash monitor
 
 ## Security note
 
-The web UI and API are **unauthenticated**: anyone on the same network can type
-on the controlled computer. Keep it on a trusted network (auth is a good next
-step). USB IDs default to Espressif's VID `0x303A` with a placeholder PID — use
+The web UI and API are **unauthenticated by design**: anyone on the same network
+can type on the controlled computer. Keep it on a trusted network. USB IDs default to Espressif's VID `0x303A` with a placeholder PID — use
 your own for anything you distribute.
 
 License: GPLv3 (see `LICENSE.md`).

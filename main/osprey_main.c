@@ -13,6 +13,7 @@
 #include "hid_dev.h"
 #include "wifi_net.h"
 #include "led_status.h"
+#include "log_buf.h"
 
 static const char *TAG = "osprey";
 
@@ -53,6 +54,7 @@ static void boot_button_task(void *arg) {
 }
 
 void app_main(void) {
+    log_buf_init();      // mirror logs to the web UI (/api/log)
     ESP_LOGI(TAG, "boot: reset_reason=%d", (int)esp_reset_reason());
     ESP_LOGI(TAG, "Osprey: web USB keyboard + mouse starting");
 

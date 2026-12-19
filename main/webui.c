@@ -13,6 +13,7 @@
 //   GET /api/scroll?v=&h=          wheel / horizontal scroll
 //   GET /api/release               release all keys and buttons
 //   GET /api/status                JSON diagnostics
+//   GET /api/log?from=N            firmware log since offset N (X-Next header = next offset)
 //   GET /api/scan, /api/wifi/save, /api/wifi/forget, /api/wps/start   provisioning
 //
 // In setup (SoftAP) mode every unknown path 302s to the setup page — with the
@@ -28,6 +29,7 @@
 #include "tusb.h"
 #include "hid_dev.h"
 #include "wifi_net.h"
+#include "log_buf.h"
 
 static const char *TAG = "osprey.web";
 
@@ -243,6 +245,21 @@ static esp_err_t wps_start_get(httpd_req_t *req) {
     return r;
 }
 
+// GET /api/log?from=N -> plain-text log bytes since offset N; X-Next = next offset.
+static esp_err_t log_get(httpd_req_t *req) {
+    char v[16];
+    uint32_t from = qs_value(req, "from", v, sizeof(v)) ? (uint32_t)strtoul(v, NULL, 10) : 0;
+    static char buf[3072];                       // httpd workers serialize on this
+    uint32_t next;
+    size_t n = log_buf_read(from, buf, sizeof(buf), &next);
+    char hdr[16];
+    snprintf(hdr, sizeof(hdr), "%lu", (unsigned long)next);
+    httpd_resp_set_type(req, "text/plain; charset=utf-8");
+    httpd_resp_set_hdr(req, "X-Next", hdr);
+    httpd_resp_set_hdr(req, "Cache-Control", "no-store");
+    return httpd_resp_send(req, buf, n);
+}
+
 static esp_err_t status_get(httpd_req_t *req) {
     char ip[16] = "";
     int rssi = 0;
@@ -288,6 +305,7 @@ void webui_start(void) {
         { .uri = "/api/scroll",      .method = HTTP_GET, .handler = scroll_get },
         { .uri = "/api/release",     .method = HTTP_GET, .handler = release_get },
         { .uri = "/api/status",      .method = HTTP_GET, .handler = status_get },
+        { .uri = "/api/log",         .method = HTTP_GET, .handler = log_get },
         { .uri = "/api/scan",        .method = HTTP_GET, .handler = scan_get },
         { .uri = "/api/wifi/save",   .method = HTTP_GET, .handler = wifi_save_get },
         { .uri = "/api/wifi/forget", .method = HTTP_GET, .handler = wifi_forget_get },
