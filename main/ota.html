@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Osprey OTA</title>
 <style>
-  :root { --bg:#101410; --panel:#1a221a; --edge:#2c3a2c; --txt:#cfe3cf;
-          --dim:#7a8f7a; --hot:#52d053; --b:#d0453f; }
+  :root { --bg:#0f1318; --panel:#18202a; --edge:#2a3644; --txt:#d5e1ee;
+          --dim:#7b8ea3; --hot:#4aa3ff; --b:#d0453f; }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--txt);
          font:15px/1.5 system-ui, sans-serif; }
@@ -17,7 +17,7 @@
           background:var(--panel); padding:40px 16px; text-align:center;
           color:var(--dim); cursor:pointer; }
   .drop.over { border-color:var(--hot); color:var(--txt); }
-  .bar { height:10px; background:#232d23; border-radius:6px; margin-top:16px;
+  .bar { height:10px; background:#222d3a; border-radius:6px; margin-top:16px;
          overflow:hidden; display:none; }
   .bar > div { height:100%; width:0; background:var(--hot); transition:width .2s; }
   #msg { text-align:center; margin-top:14px; min-height:22px; white-space:pre-line; }
@@ -26,9 +26,9 @@
 </head>
 <body>
 <main>
-  <h1>TALON</h1>
+  <h1>OSPREY</h1>
   <div class="sub">firmware update</div>
-  <div class="drop" id="drop">Drop <b>talon.bin</b> here, or tap to choose.
+  <div class="drop" id="drop">Drop <b>osprey.bin</b> here, or tap to choose.
     <input type="file" id="file" accept=".bin" hidden></div>
   <div class="bar" id="bar"><div id="fill"></div></div>
   <div id="msg"></div>

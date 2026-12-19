@@ -9,21 +9,21 @@
 extern "C" {
 #endif
 
-#define TALON_HOSTNAME  "osprey"         // mDNS + DHCP name -> http://osprey.local/
-#define TALON_AP_SSID   "Osprey-Setup"    // open provisioning AP
+#define OSPREY_HOSTNAME  "osprey"         // mDNS + DHCP name -> http://osprey.local/
+#define OSPREY_AP_SSID   "Osprey-Setup"    // open provisioning AP
 
 typedef enum {
-    TALON_NET_STA,        // joined (or joining) the stored network
-    TALON_NET_AP_SETUP,   // SoftAP provisioning portal up
-    TALON_NET_WPS,        // WPS push-button negotiation running
-} talon_net_mode_t;
+    OSPREY_NET_STA,        // joined (or joining) the stored network
+    OSPREY_NET_AP_SETUP,   // SoftAP provisioning portal up
+    OSPREY_NET_WPS,        // WPS push-button negotiation running
+} osprey_net_mode_t;
 
 typedef enum {
-    TALON_WPS_IDLE,
-    TALON_WPS_CONNECTING,
-    TALON_WPS_CONNECTED,
-    TALON_WPS_FAILED,
-} talon_wps_state_t;
+    OSPREY_WPS_IDLE,
+    OSPREY_WPS_CONNECTING,
+    OSPREY_WPS_CONNECTED,
+    OSPREY_WPS_FAILED,
+} osprey_wps_state_t;
 
 // Bring the radio up: STA when credentials are stored (NVS, seeded once from
 // wifi_creds.h if present), otherwise straight into SoftAP provisioning.
@@ -32,8 +32,8 @@ void wifi_net_start(void);
 // True once an IP is held on the STA interface; ip/rssi valid only then.
 bool wifi_net_up(char ip_out[16], int *rssi_out);
 
-talon_net_mode_t  wifi_net_mode(void);
-talon_wps_state_t wifi_net_wps_state(void);
+osprey_net_mode_t  wifi_net_mode(void);
+osprey_wps_state_t wifi_net_wps_state(void);
 int  wifi_net_wps_remaining(void);              // seconds left, 0 when not running
 bool wifi_net_has_creds(void);
 const char *wifi_net_ssid(void);                // stored SSID ("" when none)

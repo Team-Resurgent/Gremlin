@@ -7,8 +7,8 @@
 extern "C" {
 #endif
 
-#ifndef TALON_LED_GPIO
-#define TALON_LED_GPIO 48          // onboard WS2812 RGB LED
+#ifndef OSPREY_LED_GPIO
+#define OSPREY_LED_GPIO 48          // onboard WS2812 RGB LED
 #endif
 
 // Start the status-LED render task. Safe to call if the board has no WS2812 on

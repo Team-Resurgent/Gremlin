@@ -11,6 +11,13 @@ captive-portal setup, WPS, OTA, status LED).
 Because the keyboard and mouse use the HID **boot protocol**, they work in a
 BIOS/UEFI too — handy for remote control of a headless box.
 
+<p align="center">
+  <img src="docs/controller.png" alt="Controller web UI" width="32%">
+  <img src="docs/setup.png" alt="WiFi setup" width="32%">
+  <img src="docs/ota.png" alt="OTA firmware update" width="32%">
+</p>
+<p align="center"><sub>The browser keyboard &amp; mouse (osprey.local) · WiFi setup portal · OTA firmware update</sub></p>
+
 ## Hardware
 
 Any **ESP32-S3** board with native USB (developed against the Lonely Binary
@@ -19,7 +26,7 @@ ESP32-S3 N16R8, dual USB-C):
 - **Native USB-C → the computer you want to control** (also powers Osprey).
 - **UART USB-C → your PC** for flashing + serial console.
 
-LED pin: `TALON_LED_GPIO` in `main/led_status.h` (GPIO48 on that board).
+LED pin: `OSPREY_LED_GPIO` in `main/led_status.h` (GPIO48 on that board).
 
 ## Web UI
 
@@ -57,7 +64,7 @@ WebSocket text frames: `m dx dy`, `w v h`, `b mask`, `k usage 0|1`, `t text`,
 
 ## WiFi setup, OTA
 
-Same as Talon: with no stored credentials Osprey starts an open AP
+As on Talon: with no stored credentials Osprey starts an open AP
 **`Osprey-Setup`** with a captive portal (or browse to `192.168.4.1`). BOOT
 button short press = setup portal, hold 3 s = WPS. OTA at `/ota` (POST
 `osprey.bin`).

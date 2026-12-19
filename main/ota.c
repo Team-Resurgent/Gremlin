@@ -11,7 +11,7 @@
 
 void hid_ota_quiesce(void);
 
-static const char *TAG = "talon.ota";
+static const char *TAG = "osprey.ota";
 
 // Mark the running image valid once we're up, so a good boot cancels the
 // rollback the previous OTA armed. Called from app_main after services start.

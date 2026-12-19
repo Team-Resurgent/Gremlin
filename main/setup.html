@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Osprey Setup</title>
 <style>
-  :root { --bg:#101410; --panel:#1a221a; --edge:#2c3a2c; --txt:#cfe3cf;
-          --dim:#7a8f7a; --hot:#52d053; }
+  :root { --bg:#0f1318; --panel:#18202a; --edge:#2a3644; --txt:#d5e1ee;
+          --dim:#7b8ea3; --hot:#4aa3ff; }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--txt);
          font:15px/1.5 system-ui, sans-serif; }
@@ -21,13 +21,13 @@
              text-transform:uppercase; letter-spacing:2px; }
   input, button { width:100%; padding:11px 12px; margin-top:8px; font:inherit;
                   border-radius:9px; border:1px solid var(--edge);
-                  background:#232d23; color:var(--txt); }
+                  background:#222d3a; color:var(--txt); }
   button { font-weight:600; cursor:pointer; }
-  button.primary { background:var(--hot); color:#0a120a; border:none; }
+  button.primary { background:var(--hot); color:#06121f; border:none; }
   #nets { margin-top:8px; max-height:220px; overflow-y:auto; }
   .net { padding:9px 10px; border-bottom:1px solid var(--edge); cursor:pointer;
          display:flex; justify-content:space-between; }
-  .net:hover { background:#232d23; }
+  .net:hover { background:#222d3a; }
   .net .rssi { color:var(--dim); font-size:12px; }
   #msg { text-align:center; min-height:20px; color:var(--hot); font-size:13px;
          white-space:pre-line; }
@@ -35,7 +35,7 @@
 </head>
 <body>
 <main>
-  <h1>TALON</h1>
+  <h1>OSPREY</h1>
   <div class="sub">WiFi setup</div>
   <div id="msg"></div>
 
@@ -62,7 +62,7 @@
     <h2>After joining</h2>
     <div style="color:var(--dim);font-size:13px">Reconnect your phone to your
     own WiFi and find Osprey at <b style="color:var(--txt)">http://osprey.local/</b>
-    (or its IP from your router's device list — hostname "talon").</div>
+    (or its IP from your router's device list — hostname "osprey").</div>
   </div>
 </main>
 <script>

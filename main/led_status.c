@@ -7,7 +7,7 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 
-static const char *TAG = "talon.led";
+static const char *TAG = "osprey.led";
 
 #define BREATHE_MS 2400    // AP setup: slow up/down
 #define BLINK_MS   1000    // WPS: hard on/off
@@ -35,12 +35,12 @@ static void set_white(uint8_t level) {
 static void led_task(void *arg) {
     (void)arg;
     uint32_t frame = 0;
-    talon_net_mode_t last_mode = TALON_NET_STA;
+    osprey_net_mode_t last_mode = OSPREY_NET_STA;
     for (;;) {
-        talon_net_mode_t mode = wifi_net_mode();
+        osprey_net_mode_t mode = wifi_net_mode();
         if (mode != last_mode) { frame = 0; last_mode = mode; }
 
-        if (mode == TALON_NET_AP_SETUP) {
+        if (mode == OSPREY_NET_AP_SETUP) {
             uint32_t period = BREATHE_MS / REFRESH_MS;
             uint32_t half = period / 2;
             uint32_t phase = frame % period;
@@ -48,7 +48,7 @@ static void led_task(void *arg) {
                                           : ((period - phase) * 255 / half);
             if (level < 24) level = 24;             // dim floor so it's always visible
             set_white((uint8_t)level);
-        } else if (mode == TALON_NET_WPS) {
+        } else if (mode == OSPREY_NET_WPS) {
             uint32_t period = BLINK_MS / REFRESH_MS;
             uint32_t phase = frame % period;
             set_white(phase < period / 2 ? 255 : 0);
@@ -64,7 +64,7 @@ static void led_task(void *arg) {
 
 void led_status_start(void) {
     led_strip_config_t strip_cfg = {
-        .strip_gpio_num = TALON_LED_GPIO,
+        .strip_gpio_num = OSPREY_LED_GPIO,
         .max_leds = 1,
         .led_pixel_format = LED_PIXEL_FORMAT_GRB,
         .led_model = LED_MODEL_WS2812,
@@ -73,10 +73,10 @@ void led_status_start(void) {
         .resolution_hz = 10 * 1000 * 1000,
     };
     if (led_strip_new_rmt_device(&strip_cfg, &rmt_cfg, &s_strip) != ESP_OK) {
-        ESP_LOGW(TAG, "no WS2812 on GPIO%d — status LED disabled", TALON_LED_GPIO);
+        ESP_LOGW(TAG, "no WS2812 on GPIO%d — status LED disabled", OSPREY_LED_GPIO);
         return;
     }
     led_strip_clear(s_strip);
     xTaskCreate(led_task, "led_status", 2560, NULL, tskIDLE_PRIORITY + 1, &s_task);
-    ESP_LOGI(TAG, "status LED on GPIO%d", TALON_LED_GPIO);
+    ESP_LOGI(TAG, "status LED on GPIO%d", OSPREY_LED_GPIO);
 }
